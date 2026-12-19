@@ -85,3 +85,13 @@ confirmed successful cross-platform communication.
 - File server accessibility
 - Security event forwarding
 - SIEM agent connectivity
+
+
+## Verification Evidence
+
+![Successful SSH connection](../screenshots/day-02/successful-ssh-connection.webp)
+
+Authenticated SSH session from WS-01 to LINUX-01,
+demonstrating successful cross-platform communication
+and remote command execution over TCP port 22.
+
