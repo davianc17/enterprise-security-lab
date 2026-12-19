@@ -119,3 +119,74 @@ to NAT to continue Windows setup.
 
 Restore VMnet2 after initial setup to maintain
 network isolation.
+
+
+## Issue 007 - Windows Inbound ICMP Restrictions
+
+**Date:** December 19, 2026
+**Affected systems:** DC-01, WS-01
+
+### Symptoms
+
+Both Windows machines successfully communicated
+with LINUX-01, but incoming ping requests to either
+Windows machine timed out.
+
+### Investigation
+
+Verified static IPv4 addresses, subnet masks,
+and communication with the Linux server.
+
+The results indicated that Windows Firewall was
+restricting incoming ICMP echo requests.
+
+### Resolution
+
+Created a scoped inbound firewall rule using
+administrative PowerShell:
+
+    New-NetFirewallRule -DisplayName "CorpLab - Allow ICMPv4 Echo" -Direction Inbound -Protocol ICMPv4 -IcmpType 8 -RemoteAddress 192.168.50.0/24 -Action Allow -Profile Any
+
+The firewall remained enabled.
+
+### Lessons Learned
+
+- Failed ping requests do not necessarily indicate
+  complete network connectivity failure.
+- Firewalls can restrict specific protocols.
+- Firewall exceptions should be limited in scope.
+- Diagnostic testing helps isolate network problems.
+
+## Issue 008 - PowerShell Access Denied
+
+**Date:** December 19, 2026
+**Affected system:** WS-01
+**Status:** Resolved
+
+### Symptoms
+
+Attempting to create a firewall rule returned:
+
+    Access is denied.
+    Windows System Error 5.
+
+### Cause
+
+PowerShell was not running with elevated
+administrative privileges.
+
+### Resolution
+
+Opened PowerShell using Run as administrator
+and executed the firewall configuration command.
+
+### Lessons Learned
+
+- Administrative group membership does not
+  automatically elevate every process.
+- User Account Control restricts privileged operations.
+- System configuration changes require appropriate
+  authorization.
+- Security controls should not be disabled simply
+  to resolve permission errors.
+
