@@ -22,7 +22,7 @@ foundation for the Sentinel AI project.
 - Subnet: 192.168.50.0/24
 - Subnet mask: 255.255.255.0
 - VMware DHCP: Disabled
-- Proposed domain: corp.example.test
+- Proposed domain: corp.sentinel.test
 
 ## Infrastructure Inventory
 
