@@ -32,12 +32,38 @@ This environment will eventually serve as the foundation for Sentinel AI, an AI-
 
 ## Project Roadmap
 
-- [ ] Phase 1: Virtualization and network infrastructure
-- [ ] Phase 2: Enterprise administration
-- [ ] Phase 3: Security monitoring and incident response
-- [ ] Phase 4: Python security automation
-- [ ] Phase 5: Sentinel web application
-- [ ] Phase 6: AI integration and evaluation
+Phase 1 — Infrastructure
+- [x] Virtual machine deployment
+- [x] Isolated enterprise network
+- [x] Static IP configuration
+- [x] Network connectivity validation
+- [x] SSH remote administration
+Phase 2 — Enterprise Identity and Security
+- [x] Active Directory deployment
+- [x] Enterprise DNS configuration
+- [x] Workstation domain integration
+- [x] Organizational units and security groups
+- [x] Automated employee provisioning script
+- [x] Centralized Group Policy
+- [x] Endpoint security baseline verification
+- [ ] Departmental access control testing
+Phase 3 — Security Operations
+- [ ] Wazuh SIEM deployment
+- [ ] Endpoint monitoring agents
+- [ ] Centralized event collection
+- [ ] Security alert detection
+- [ ] Incident investigation
+Phase 4 — Sentinel AI
+- [ ] Python alert processing
+- [ ] FastAPI backend
+- [ ] React dashboard
+- [ ] AI-assisted alert analysis
+- [ ] Incident report generation
+Phase 5 — Portfolio Release
+- [ ] End-to-end testing
+- [ ] Architecture diagrams
+- [ ] Application demonstration
+- [ ] Final documentation</WritingBlock>
 
 ## Project Status
 
