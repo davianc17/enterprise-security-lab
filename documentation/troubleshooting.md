@@ -190,3 +190,39 @@ and executed the firewall configuration command.
 - Security controls should not be disabled simply
   to resolve permission errors.
 
+  ## Day 03 — Active Directory and Group Policy
+
+### Initial Domain Controller Diagnostic Warnings
+
+**Issue:** Initial domain controller diagnostics reported DFS Replication and system event log warnings following domain promotion.
+
+**Troubleshooting:**
+- Verified SYSVOL and NETLOGON shares.
+- Tested domain controller advertising.
+- Triggered DNS record registration.
+- Performed targeted DNS diagnostics.
+
+**Result:** SYSVOL, NETLOGON, advertising, and basic DNS verification passed. A completely clean full domain controller diagnostic was not independently established.
+
+### PowerShell Employee Provisioning
+
+**Issue:** Employee provisioning encountered missing PowerShell variables between sessions.
+
+**Resolution:** Reinitialized domain variables and employee data within a self-contained provisioning script. Added existing-account checks and exception handling to improve reliability.
+
+**Lesson:** Automation scripts should explicitly initialize their dependencies rather than rely on previous interactive session state.
+
+### VMware Clipboard Sharing
+
+**Issue:** Host-to-guest clipboard sharing did not work under a newly created domain user account on WS-01.
+
+**Resolution:** Manually launched the VMware Tools user-session process using Windows Run:
+
+```text
+"C:\Program Files\VMware\VMware Tools\vmtoolsd.exe" -n vmusr
+```
+
+**Result:** Clipboard sharing was restored in the domain user session.
+
+**Lesson:** Guest integration services can depend on user-session processes. Troubleshooting should not require granting unnecessary administrative privileges.
+
