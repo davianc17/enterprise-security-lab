@@ -1,7 +1,7 @@
 # Day 03 - Workstation Security & Domain Join Evidence
 
 ## Domain Join Verification
-![Workstation Domain Join](./workstation-domain-join.png)
+![Workstation Domain Join](workstation-domain-join.png)
 
 ## Security Baseline Configuration
 ![Workstation Security Baseline](./workstation-security-baseline.png)
