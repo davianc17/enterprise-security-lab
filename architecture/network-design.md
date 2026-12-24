@@ -1,55 +1,85 @@
-# Enterprise Network Architecture
-
-**Version:** 0.1
-**Date:** December 18, 2026
-**Status:** Initial deployment
+﻿# Enterprise Network Architecture
 
 ## Overview
 
-The enterprise security lab simulates a small business
-with 25 employees across four departments: IT, Human
-Resources, Finance, and Operations.
+Four virtual machines hosted in VMware Workstation Pro provide a simulated enterprise environment.
 
-The environment will serve as the infrastructure
-foundation for the Sentinel AI project.
+## Logical Topology
 
-## Network Configuration
+    Physical Host
+        |
+        +-- VMnet8 (NAT)
+        |       |
+        |       +-- SIEM-01 (NAT interface)
+        |
+        +-- VMnet2 (Isolated CorpLab)
+                |
+                +-- DC-01    192.168.50.10
+                +-- WS-01    192.168.50.20
+                +-- LINUX-01 192.168.50.30
+                +-- SIEM-01  192.168.50.40
 
-- Hypervisor: VMware Workstation Pro
-- Virtual network: VMnet2
-- Network name: CorpLab
-- Network type: Isolated host-only network
-- Subnet: 192.168.50.0/24
-- Subnet mask: 255.255.255.0
-- VMware DHCP: Disabled
-- Proposed domain: corp.sentinel.test
+Security telemetry flows from the three monitored endpoints to SIEM-01.
 
-## Infrastructure Inventory
+Representative findings are manually exported from Wazuh into Sentinel AI running on the physical host.
 
-| Hostname | Operating System | Assigned/Planned IP | Role |
-|---|---|---|---|
-| DC-01 | Windows Server 2025 | 192.168.50.10 | Active Directory and DNS |
-| WS-01 | Windows 11 Pro | 192.168.50.20 | Employee workstation |
-| LINUX-01 | Ubuntu Server 24.04.5 LTS | 192.168.50.30 | Linux enterprise services |
-| SIEM-01 | Ubuntu Server | 192.168.50.40 | Wazuh SIEM |
+## Enterprise Network
 
-## Security Considerations
+| Property | Configuration |
+|---|---|
+| Virtual Network | VMnet2 |
+| Network Name | CorpLab |
+| Subnet | 192.168.50.0/24 |
+| Subnet Mask | 255.255.255.0 |
+| VMware DHCP | Disabled |
+| Address Assignment | Static |
+| Enterprise Default Gateway | None |
+| Active Directory Domain | corp.sentinel.test |
+| NetBIOS Domain | SENTINEL |
 
-- Isolate lab infrastructure from physical networks.
-- Use static IP addresses for infrastructure.
-- Enable temporary NAT access only when necessary.
-- Maintain separate administrative and employee accounts.
-- Use virtual TPM for Windows 11 security requirements.
-- Maintain baseline snapshots for recovery.
+## Addressing
 
-## Future Expansion
+| System | Enterprise IP | Primary Role |
+|---|---|---|
+| DC-01 | 192.168.50.10 | Active Directory, DNS, file shares |
+| WS-01 | 192.168.50.20 | Domain workstation |
+| LINUX-01 | 192.168.50.30 | Linux endpoint |
+| SIEM-01 | 192.168.50.40 | Wazuh SIEM |
 
-- Active Directory Domain Services
-- Centralized DNS and authentication
-- Group Policy
-- Network segmentation
-- Virtual firewall
-- Centralized security monitoring
-- Incident response workflows
-- Python security automation
-- Sentinel AI integration
+## SIEM Connectivity
+
+SIEM-01 uses two network interfaces:
+
+- CorpLab interface with static address 192.168.50.40.
+- VMware NAT interface with dynamically assigned address.
+
+The NAT interface provides installation and update connectivity and allows dashboard access from the physical host.
+
+Managed endpoints communicate with Wazuh through the CorpLab interface.
+
+## Security Design
+
+- Isolated enterprise virtual network.
+- Static endpoint addressing.
+- Centralized Active Directory authentication.
+- Group Policy security enforcement.
+- Departmental access controls.
+- Centralized Windows and Linux monitoring.
+- No public dashboard port forwarding.
+
+## Validation
+
+- Internal endpoint connectivity verified.
+- SSH connectivity verified.
+- Active Directory DNS resolution verified.
+- Windows domain membership verified.
+- Three Wazuh agents successfully enrolled.
+- Security event collection validated.
+
+## Limitations and Future Improvements
+
+- Dedicated firewall and routing infrastructure not yet deployed.
+- DHCP services not implemented.
+- Permanent internal time synchronization requires additional configuration.
+- SIEM network forwarding configuration requires further verification.
+- Automated SIEM integration with Sentinel AI remains future work.

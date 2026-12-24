@@ -226,3 +226,47 @@ and executed the firewall configuration command.
 
 **Lesson:** Guest integration services can depend on user-session processes. Troubleshooting should not require granting unnecessary administrative privileges.
 
+
+## Day 04 - SIEM Deployment and Endpoint Enrollment
+
+### Windows Agent Installation
+
+- Encountered MSI installation error 1619.
+- Transferred the installation package locally to the isolated endpoint.
+- Successfully installed and enrolled the Windows agent.
+
+### Linux Agent Deployment
+
+- Isolated endpoint lacked direct internet access.
+- Downloaded the installation package through SIEM-01.
+- Verified package integrity and transferred it through SSH.
+- Successfully enrolled the Linux endpoint.
+
+### Credential Management
+
+- Rotated the initial Wazuh dashboard administrator password.
+- Excluded administrator credentials and enrollment tokens from public documentation.
+
+## Day 05 - Security Monitoring
+
+### Missing PowerShell Events
+
+- Verified local PowerShell script block logging.
+- Identified missing PowerShell Operational event collection in the Wazuh agent configuration.
+- Added the event channel, validated the configuration, and restarted the agent.
+- Confirmed centralized collection of Event ID 4104.
+
+### Inconsistent Event Timestamps
+
+- Identified a three-hour clock discrepancy affecting Windows systems.
+- Corrected observed clock offsets.
+- Permanent internal time synchronization remains unresolved.
+- Historical Windows event timestamps should be interpreted cautiously.
+
+### AI Investigation Accuracy
+
+- Initial model output misinterpreted Windows authentication codes and password policy inspection.
+- Added contextual security reference knowledge.
+- Subsequent investigations demonstrated improved interpretation of the selected findings.
+- Broader model accuracy remains unverified.
+
