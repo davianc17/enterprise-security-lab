@@ -102,6 +102,14 @@ A standard IT employee account was used to verify authorized access to the IT sh
 
 ![Workstation Security Baseline](screenshots/day-03/workstation-security-baseline.png)
 
+## Video Demonstration
+
+Explore the enterprise infrastructure, centralized security monitoring, and companion Sentinel AI application in this project walkthrough.
+
+[![Watch the Sentinel Project Demonstration](https://img.youtube.com/vi/to7COcyVQFg/maxresdefault.jpg)](https://www.youtube.com/watch?v=to7COcyVQFg)
+
+[Watch the full demonstration on YouTube](https://www.youtube.com/watch?v=to7COcyVQFg)
+
 ## Security Operations
 
 ### Centralized Endpoint Monitoring
