@@ -1,5 +1,7 @@
 # Enterprise Network Configuration
 
+> Historical build record. See the [current deployment runbook](deployment/01-platform.md) for the four-VM design.
+
 **Date:** December 19, 2026
 **Phase:** Infrastructure and Networking
 

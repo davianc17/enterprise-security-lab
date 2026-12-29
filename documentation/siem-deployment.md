@@ -85,6 +85,26 @@ This architecture separates the security monitoring environment from the applica
 
 https://github.com/davianc17/sentinel-ai
 
+## Future read-only connector
+
+The telemetry source is self-hosted SIEM-01. The dashboard screenshot confirms historical access to the dashboard, while Indexer API reachability and permissions from the Sentinel AI process are pending.
+
+| Verify manually | Record before integration |
+|---|---|
+| Versions | Exact manager, dashboard, indexer and agent versions/builds, including any release-candidate suffix. |
+| Network and endpoint | Connector runtime and source IP, intended SIEM interface, Indexer HTTPS hostname, port and proxy base path if any. The direct API uses TCP 9200 by default. Confirm the listener bind, route and firewall scope from the chosen runtime. A dashboard URL does not establish API reachability. |
+| TLS and auth | Confirm the Indexer authentication method and certificate chain, hostname/SAN match, trust bundle location and expiry. Verify TLS with the intended hostname and trusted CA. Keep secret values and certificate private keys out of this repository. |
+| Query contract | Confirm the stream `wazuh-findings-v5-system-activity` and any additional explicitly authorized categories, plus retention, field paths and types. In a sanitized hit, verify `_index`, `_id`, `_source`, `@timestamp`, sortable tie-breaker, rule and agent fields. Record what each timestamp represents. |
+| Permission proof | Map a dedicated Indexer service identity to a custom role with `indices:data/read/search*` on the exact approved stream, or use the scoped `read` index action group if field mapping reads are required and approved. Verify search through the stream name and any required backing-index permissions, scoped to its rollover pattern. Check effective role mappings for unintended inherited access. |
+
+Use a bounded `POST /<approved-stream>/_search` with a UTC time range, small result limit and selected source fields as the initial read-only test. Record a successful allowed search and denial on one explicitly out-of-scope existing stream. Review role permissions for write and administration access instead of attempting writes. Start with no cluster-wide permissions and no dashboard tenant, manager, raw-event, or agent enrollment permissions for the findings connector. Confirm the exact intended query before extending privileges. If stable paging later requires Point in Time, verify the scoped create and delete-context operations on the stream and its backing indexes separately.
+
+If agent enrichment becomes a separate requirement, the Manager API uses a different identity and token. `GET /agents` requires `agent:read` on the specified `agent:id:<id>` resources. Keep TCP 55000 and that permission outside the findings-only connector.
+
+Mock-only candidates include HTTPS configuration validation, query construction, response-envelope parsing, mapping synthetic Windows/SSH/FIM/PowerShell hits into the existing normalization interface, deduplication via source identity and hit ID, paging and checkpoint transitions, and retry/error handling. Test empty pages, equal timestamps, duplicate replay, malformed hits, 401/403, 429, timeouts, 5xx and partial shard results. Keep mock data clearly labeled. This milestone documents the contract and leaves connector code and live verification pending.
+
+[Wazuh findings streams](https://documentation.wazuh.com/current/user-manual/wazuh-indexer/wazuh-indexer-indices.html) · [Indexer API](https://documentation.wazuh.com/current/user-manual/indexer-api/getting-started.html) · [OpenSearch permissions](https://docs.opensearch.org/latest/security/access-control/permissions/) · [Point in Time permissions](https://docs.opensearch.org/latest/api-reference/search-apis/point-in-time-api/) · [Manager RBAC](https://documentation.wazuh.com/current/user-manual/api/rbac/reference.html)
+
 ## Security Considerations
 
 - No public dashboard exposure or port forwarding.

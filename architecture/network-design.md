@@ -1,85 +1,34 @@
-﻿# Enterprise Network Architecture
+# Network topology
 
-## Overview
+This is the documented VMware topology. Live bindings, firewall state, host adapter access, and forwarding require operator verification.
 
-Four virtual machines hosted in VMware Workstation Pro provide a simulated enterprise environment.
+```mermaid
+flowchart LR
+    subgraph CorpLab["VMnet2 · CorpLab · 192.168.50.0/24"]
+        DC["DC-01 · .10 · AD DS, DNS, SMB"]
+        WS["WS-01 · .20 · Windows workstation"]
+        LX["LINUX-01 · .30 · Ubuntu and SSH"]
+        LAN["SIEM-01 · .40 · CorpLab NIC"]
+        WS -->|Domain, DNS, SMB| DC
+        WS -->|SSH| LX
+        DC -->|Agent telemetry| LAN
+        WS -->|Agent telemetry| LAN
+        LX -->|Agent telemetry| LAN
+    end
+    LAN --- SIEM["SIEM-01 · Wazuh all-in-one"]
+    SIEM --- NAT["VMnet8 · NAT NIC · DHCP"]
+    HOST["VMware physical host"] -->|Dashboard HTTPS via VMnet8| NAT
+    NAT -->|Installation and updates| UP["Upstream network"]
+```
 
-## Logical Topology
-
-    Physical Host
-        |
-        +-- VMnet8 (NAT)
-        |       |
-        |       +-- SIEM-01 (NAT interface)
-        |
-        +-- VMnet2 (Isolated CorpLab)
-                |
-                +-- DC-01    192.168.50.10
-                +-- WS-01    192.168.50.20
-                +-- LINUX-01 192.168.50.30
-                +-- SIEM-01  192.168.50.40
-
-Security telemetry flows from the three monitored endpoints to SIEM-01.
-
-Representative findings are manually exported from Wazuh into Sentinel AI running on the physical host.
-
-## Enterprise Network
-
-| Property | Configuration |
+| Property | Documented configuration |
 |---|---|
-| Virtual Network | VMnet2 |
-| Network Name | CorpLab |
-| Subnet | 192.168.50.0/24 |
-| Subnet Mask | 255.255.255.0 |
-| VMware DHCP | Disabled |
-| Address Assignment | Static |
-| Enterprise Default Gateway | None |
-| Active Directory Domain | corp.sentinel.test |
-| NetBIOS Domain | SENTINEL |
+| CorpLab | VMnet2 host-only, `192.168.50.0/24`, VMware DHCP disabled |
+| CorpLab gateway | None on CorpLab NICs |
+| AD domain / NetBIOS | `corp.sentinel.test` / `SENTINEL` |
+| Windows DNS | DC-01 at `192.168.50.10` |
+| SIEM-01 | Static CorpLab address and DHCP on VMnet8. Default route intended via NAT. |
+| Dashboard | HTTPS via the NAT-side address from the physical host. The captured address is historical. |
+| Boundary | No public dashboard forwarding is documented. Verify VMware host adapter access and NAT settings separately. IP forwarding, bridging, and forwarding rules on SIEM-01 require confirmation. |
 
-## Addressing
-
-| System | Enterprise IP | Primary Role |
-|---|---|---|
-| DC-01 | 192.168.50.10 | Active Directory, DNS, file shares |
-| WS-01 | 192.168.50.20 | Domain workstation |
-| LINUX-01 | 192.168.50.30 | Linux endpoint |
-| SIEM-01 | 192.168.50.40 | Wazuh SIEM |
-
-## SIEM Connectivity
-
-SIEM-01 uses two network interfaces:
-
-- CorpLab interface with static address 192.168.50.40.
-- VMware NAT interface with dynamically assigned address.
-
-The NAT interface provides installation and update connectivity and allows dashboard access from the physical host.
-
-Managed endpoints communicate with Wazuh through the CorpLab interface.
-
-## Security Design
-
-- Isolated enterprise virtual network.
-- Static endpoint addressing.
-- Centralized Active Directory authentication.
-- Group Policy security enforcement.
-- Departmental access controls.
-- Centralized Windows and Linux monitoring.
-- No public dashboard port forwarding.
-
-## Validation
-
-- Internal endpoint connectivity verified.
-- SSH connectivity verified.
-- Active Directory DNS resolution verified.
-- Windows domain membership verified.
-- Three Wazuh agents successfully enrolled.
-- Security event collection validated.
-
-## Limitations and Future Improvements
-
-- Dedicated firewall and routing infrastructure not yet deployed.
-- DHCP services not implemented.
-- Permanent internal time synchronization requires additional configuration.
-- SIEM network forwarding configuration requires further verification.
-- Automated SIEM integration with Sentinel AI remains future work.
+See [telemetry flow](telemetry-flow.md), [deployment order](../documentation/deployment/README.md), and the [Day 02 network build record](../documentation/network-configuration.md).

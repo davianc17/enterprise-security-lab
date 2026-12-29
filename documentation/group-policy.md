@@ -40,4 +40,5 @@ These policies provide visibility into authentication attempts, account activity
 ```powershell
 gpresult /r /scope computer
 
-auditpol /get /
+auditpol /get /category:*
+```

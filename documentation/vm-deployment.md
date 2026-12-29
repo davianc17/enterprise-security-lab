@@ -1,5 +1,7 @@
 # Virtual Machine Deployment
 
+> Historical build record. See the [current deployment runbook](deployment/01-platform.md) for the four-VM build order.
+
 **Date:** December 18, 2026
 
 ## Virtual Hardware Configuration
