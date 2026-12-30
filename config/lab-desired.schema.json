@@ -1,0 +1,486 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Enterprise lab desired state v1",
+  "$defs": {
+    "ou": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "group": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "const": "security"
+        }
+      },
+      "required": [
+        "id",
+        "category"
+      ],
+      "additionalProperties": false
+    },
+    "user": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ou": {
+          "type": "string",
+          "minLength": 1
+        },
+        "department": {
+          "enum": [
+            "IT",
+            "HR",
+            "Finance",
+            "Operations"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "ou",
+        "department",
+        "enabled"
+      ],
+      "additionalProperties": false
+    },
+    "share": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "enumeration": {
+          "const": "AccessBased"
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "enumeration"
+      ],
+      "additionalProperties": false
+    },
+    "member": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "const": "user"
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "smb": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "principal": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "enum": [
+                  "allow",
+                  "deny"
+                ]
+              },
+              "rights": {
+                "enum": [
+                  "read",
+                  "change",
+                  "full"
+                ]
+              }
+            },
+            "required": [
+              "principal",
+              "type",
+              "rights"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "entries"
+      ],
+      "additionalProperties": false
+    },
+    "ntfs": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "principal": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "enum": [
+                  "allow",
+                  "deny"
+                ]
+              },
+              "rights": {
+                "type": "integer"
+              },
+              "inherited": {
+                "type": "boolean"
+              },
+              "inheritanceFlags": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "propagationFlags": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              }
+            },
+            "required": [
+              "principal",
+              "type",
+              "rights",
+              "inherited",
+              "inheritanceFlags",
+              "propagationFlags"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "entries"
+      ],
+      "additionalProperties": false
+    },
+    "security": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "integer"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "value"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "domain": {
+      "const": "corp.sentinel.test"
+    },
+    "controller": {
+      "const": "DC-01"
+    },
+    "workstation": {
+      "const": "WS-01"
+    },
+    "managedOu": {
+      "const": "ou=sentinel,dc=corp,dc=sentinel,dc=test"
+    },
+    "shareRoot": {
+      "const": "C:\\DepartmentShares"
+    },
+    "sections": {
+      "type": "object",
+      "properties": {
+        "ous": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ou"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/group"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "users": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/user"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "shares": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/share"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "direct:sg-it": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/member"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "recursive:sg-it": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/member"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "smb:it": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/smb"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "maxItems": 1
+        },
+        "ntfs:it": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ntfs"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "maxItems": 1
+        },
+        "direct:sg-hr": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/member"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "recursive:sg-hr": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/member"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "smb:hr": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/smb"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "maxItems": 1
+        },
+        "ntfs:hr": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ntfs"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "maxItems": 1
+        },
+        "direct:sg-finance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/member"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "recursive:sg-finance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/member"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "smb:finance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/smb"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "maxItems": 1
+        },
+        "ntfs:finance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ntfs"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "maxItems": 1
+        },
+        "direct:sg-operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/member"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "recursive:sg-operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/member"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "smb:operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/smb"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "maxItems": 1
+        },
+        "ntfs:operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ntfs"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "maxItems": 1
+        },
+        "security:firewall": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/security"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "security:policy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/security"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "security:audit": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/security"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "ous",
+        "groups",
+        "users",
+        "shares",
+        "direct:sg-it",
+        "recursive:sg-it",
+        "smb:it",
+        "ntfs:it",
+        "direct:sg-hr",
+        "recursive:sg-hr",
+        "smb:hr",
+        "ntfs:hr",
+        "direct:sg-finance",
+        "recursive:sg-finance",
+        "smb:finance",
+        "ntfs:finance",
+        "direct:sg-operations",
+        "recursive:sg-operations",
+        "smb:operations",
+        "ntfs:operations",
+        "security:firewall",
+        "security:policy",
+        "security:audit"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "domain",
+    "controller",
+    "workstation",
+    "managedOu",
+    "shareRoot",
+    "sections"
+  ],
+  "additionalProperties": false
+}

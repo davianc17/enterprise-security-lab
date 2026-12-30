@@ -27,8 +27,7 @@ check_service() {
     record "$service" "$state" 'active' "$observed"
 }
 
-observed_host=$(hostname -s 2>&1)
-if [[ $? != 0 ]]; then
+if ! observed_host=$(hostname -s 2>&1); then
     record host ERROR "$role" "$observed_host"
 elif [[ ${observed_host^^} != "$role" ]]; then
     record host FAIL "$role" "$observed_host"
@@ -107,7 +106,7 @@ else
     fi
 fi
 
-python3 - "$role" "$observed_host" "${records[@]}" <<'PYTHON'
+if ! python3 - "$role" "$observed_host" "${records[@]}" <<'PYTHON'
 import json
 import sys
 from datetime import datetime, timezone
@@ -124,5 +123,7 @@ print(json.dumps({
     "checks": checks,
 }, indent=2))
 PYTHON
-if [[ $? != 0 ]]; then exit 2; fi
+then
+    exit 2
+fi
 exit "$failed"

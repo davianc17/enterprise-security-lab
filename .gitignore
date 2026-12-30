@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Node tooling used for offline documentation checks
+/testing/offline/node_modules/

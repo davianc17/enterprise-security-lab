@@ -31,4 +31,4 @@ flowchart LR
 | Dashboard | HTTPS via the NAT-side address from the physical host. The captured address is historical. |
 | Boundary | No public dashboard forwarding is documented. Verify VMware host adapter access and NAT settings separately. IP forwarding, bridging, and forwarding rules on SIEM-01 require confirmation. |
 
-See [telemetry flow](telemetry-flow.md), [deployment order](../documentation/deployment/README.md), and the [Day 02 network build record](../documentation/network-configuration.md).
+See [telemetry flow](telemetry-flow.md), [offline verification design](offline-verification.md), [deployment order](../documentation/deployment/README.md), and the [Day 02 network build record](../documentation/network-configuration.md).

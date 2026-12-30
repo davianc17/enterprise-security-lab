@@ -1,0 +1,12 @@
+{
+  "name": "enterprise-lab-offline-checks",
+  "private": true,
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "11.4.2",
+    "markdownlint-cli2": "0.17.2",
+    "puppeteer": "23.11.1"
+  },
+  "overrides": {
+    "mermaid": "11.4.1"
+  }
+}

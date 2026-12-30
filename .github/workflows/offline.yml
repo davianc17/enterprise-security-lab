@@ -1,0 +1,65 @@
+name: Offline lab checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows PowerShell 5.1
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install pinned PowerShell modules
+        shell: pwsh
+        run: |
+          $modulePath = Join-Path $env:RUNNER_TEMP 'lab-modules'
+          New-Item -ItemType Directory -Path $modulePath -Force | Out-Null
+          Save-Module Pester -RequiredVersion 5.7.1 -Repository PSGallery -Path $modulePath -Force
+          Save-Module PSScriptAnalyzer -RequiredVersion 1.24.0 -Repository PSGallery -Path $modulePath -Force
+          "LAB_PS_MODULES=$modulePath" >> $env:GITHUB_ENV
+      - name: Lint and run Pester mocks
+        shell: powershell
+        run: |
+          $env:PSModulePath = "$env:LAB_PS_MODULES;$env:PSModulePath"
+          ./testing/offline/test-powershell.ps1
+
+  linux-docs:
+    name: Ubuntu, documentation and schemas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: 'true'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12.10'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.15.0'
+      - name: Install pinned check tooling
+        run: |
+          python -m pip install -r testing/offline/requirements.txt
+          npm ci --ignore-scripts --no-audit --no-fund --prefix testing/offline
+      - name: Lint Bash and run offline tests
+        run: |
+          bash -n scripts/validation/test-lab-linux.sh
+          shellcheck scripts/validation/test-lab-linux.sh
+          python -m unittest discover -s testing/unit -p 'test_*.py' -v
+      - name: Validate documentation, evidence references and schemas
+        run: |
+          testing/offline/node_modules/.bin/markdownlint-cli2
+          export PUPPETEER_EXECUTABLE_PATH="$(command -v google-chrome)"
+          test -n "$PUPPETEER_EXECUTABLE_PATH"
+          python testing/offline/check_repository.py --schemas --render --puppeteer-config testing/offline/puppeteer-ci.json

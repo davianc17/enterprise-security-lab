@@ -2,17 +2,18 @@
 
 ## Session handoff
 
-- Start with this file and [docs/handoff.md](docs/handoff.md), then check the actual Git status. Codex reads this file directly. Keep `CLAUDE.md` and `GEMINI.md` as single imports of this file.
+- Start with this file and [docs/handoff.md](docs/handoff.md), then check the actual Git status. Codex reads this file directly. Keep `GEMINI.md` as a single import of this file.
 - Refresh [docs/handoff.md](docs/handoff.md) after each milestone and before switching coding agents. Record the current commit, worktree changes, verification commands and results, remaining limitations, approval gates, and exact next steps.
 - Keep project decisions and roadmap updates here. Record quantitative results in [docs/benchmarks.md](docs/benchmarks.md).
-- The 2026-12-29 closeout leaves Milestones 1 and 2 and the cross-agent files unstaged in the local worktree. Offline verification completed. The next live acceptance run belongs to the owner, and Milestone 3 remains unopened pending approval.
+- The offline milestone includes CI, preview-only reconciliation, and an ordered acceptance runbook. See [benchmarks](docs/benchmarks.md) for local results and the [handoff](docs/handoff.md) for the release baseline and remaining operator work.
 
 ## Scope and boundaries
 
 - This repository is a reproducible infrastructure and cybersecurity engineering portfolio for a manually administered VMware Workstation lab. Documented deployment spans DC-01, WS-01, LINUX-01 and SIEM-01.
 - Telemetry comes from self-hosted Wazuh all-in-one on SIEM-01. CorpLab uses VMnet2 and `192.168.50.0/24`. SIEM-01 uses `192.168.50.40` on CorpLab and a second NIC on VMware NAT. Sentinel AI receives operator-exported JSON today. The future Indexer connector contract is in [SIEM deployment](documentation/siem-deployment.md#future-read-only-connector).
 - Work locally with source, documents, and mocked inputs. The owner alone runs checks and changes inside the VMs. Do not connect to VMware, guests, Active Directory, Wazuh or dashboard endpoints, request credentials, or alter live settings. Obtain explicit authorization before expanding this scope.
-- Stop at read-only validation in this implementation. Leave configuration-changing automation, connector implementation and deployment workflows for separate approval. Do not commit or push without explicit authorization.
+- The lab owns infrastructure configuration, security controls, telemetry generation, validation, and reproducible deployment documentation. Sentinel AI owns connector implementation, ingestion, deduplication, event correlation, and AI analysis.
+- Reconciliation is collection and comparison only. Configuration-changing automation and deployment workflows require separate approval. Do not commit or push without explicit authorization.
 
 ## Audit findings
 
@@ -25,15 +26,17 @@
 
 - Keep the README short and route readers to the canonical Mermaid diagrams, runbooks, controls, tests and evidence. Preserve dated logs, original images, case reports and Git history. Use relative links and keep original paths where practical.
 - Use PowerShell 5.1-compatible Windows checks and Bash with Ubuntu guest tools for Linux. Validate expected role before running probes. Report expected and observed values with UTC time, and distinguish pass, fail, skipped and probe errors. Keep offline tests deterministic with mocks and synthetic fixtures.
-- Use a least-privilege, findings-only Indexer identity for any future connector after operator verification. Keep TLS verification enabled. Omit secrets, private keys, enrollment material and raw telemetry from Git and benchmark reports.
+- Document least-privilege Indexer access, verified TLS and fresh telemetry as operator prerequisites to Sentinel AI integration. Omit secrets, private keys, enrollment material and raw telemetry from Git and benchmark reports.
+- Keep [desired state](config/lab-desired.v1.json), observed snapshots, deterministic comparison and evidence separate. Compare only the managed scope, distinguish configuration from effective access, and report failed or skipped observations explicitly. See [offline verification design](architecture/offline-verification.md).
+- Keep hosted CI independent of the lab. Pin action SHAs and tool versions, and report a hosted result only after a workflow completes.
 - For a future approved configuration phase, preview managed changes, compare desired and current state, preserve unmanaged objects, handle partial failures, and verify that a second apply produces no unintended changes.
 
 ## Roadmap and progress
 
 1. **Documentation and evidence complete.** Current topology and telemetry diagrams, ordered operator runbooks, controls, evidence and benchmark indexes are linked from the README.
 2. **Read-only validation and offline tests complete.** Guest validators and mocked Windows and Linux checks are in the repository. Live acceptance is pending owner execution. See the [validation guide](scripts/validation/README.md) and [acceptance matrix](testing/acceptance/README.md).
-3. **Pending approval.** Begin configuration automation with AD inventory and SMB/NTFS reconciliation, then guest settings, GPO and Wazuh agents. Add offline CI for lint, tests, links and diagram rendering. Keep lab execution with the operator.
-4. **Pending operator validation.** Record a clean rebuild, expand detection cases, measure repeat runs and publish supported portfolio outcomes. Defer topology expansion until the baseline can be rebuilt and measured.
+3. **Offline milestone complete.** Read-only AD, SMB, NTFS and workstation policy reconciliation, GitHub Actions checks, and the ordered operator acceptance runbook passed local verification. Check GitHub for the hosted workflow result separately.
+4. **Pending operator validation.** Run network and identity gates, the effective access matrix, Wazuh delivery and Sentinel AI prerequisites. Record a clean rebuild and repeated reconciliation. Configuration-changing automation and topology expansion need separate approval.
 
 ## Permanent benchmark requirements
 

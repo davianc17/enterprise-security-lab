@@ -26,8 +26,8 @@ function Invoke-LabCheck {
 }
 
 function Compare-LabValue {
-    param([bool]$Matches, $Observed)
-    $status = if ($Matches) { 'PASS' } else { 'FAIL' }
+    param([bool]$ConditionMet, $Observed)
+    $status = if ($ConditionMet) { 'PASS' } else { 'FAIL' }
     @{ status = $status; observed = $Observed }
 }
 
@@ -119,13 +119,13 @@ function Invoke-LabWindows {
                 $base = (Get-ADDomain -Identity $domain).DistinguishedName
                 $users = @(Get-ADUser -Filter * -SearchBase "OU=$department,OU=Sentinel,$base" -SearchScope OneLevel -Properties Department)
                 $members = @(Get-ADGroupMember -Identity "SG-$department")
-                $matches = $users.Count -eq $departments[$department] -and $members.Count -eq $users.Count
+                $membershipMatches = $users.Count -eq $departments[$department] -and $members.Count -eq $users.Count
                 foreach ($user in $users) {
                     if (!$user.Enabled -or $user.Department -ne $department -or $user.DistinguishedName -notin $members.DistinguishedName) {
-                        $matches = $false
+                        $membershipMatches = $false
                     }
                 }
-                Compare-LabValue $matches @{ users = $users.Count; directMembers = $members.Count }
+                Compare-LabValue $membershipMatches @{ users = $users.Count; directMembers = $members.Count }
             }
             Invoke-LabCheck "share-$department" 'Expected path, access-based enumeration and department SMB Change grant' {
                 $share = Get-SmbShare -Name $department

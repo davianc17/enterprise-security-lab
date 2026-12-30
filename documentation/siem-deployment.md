@@ -101,7 +101,7 @@ Use a bounded `POST /<approved-stream>/_search` with a UTC time range, small res
 
 If agent enrichment becomes a separate requirement, the Manager API uses a different identity and token. `GET /agents` requires `agent:read` on the specified `agent:id:<id>` resources. Keep TCP 55000 and that permission outside the findings-only connector.
 
-Mock-only candidates include HTTPS configuration validation, query construction, response-envelope parsing, mapping synthetic Windows/SSH/FIM/PowerShell hits into the existing normalization interface, deduplication via source identity and hit ID, paging and checkpoint transitions, and retry/error handling. Test empty pages, equal timestamps, duplicate replay, malformed hits, 401/403, 429, timeouts, 5xx and partial shard results. Keep mock data clearly labeled. This milestone documents the contract and leaves connector code and live verification pending.
+The lab owns SIEM deployment, sensor configuration, finding generation and these operator checks. Sentinel AI owns the connector, ingestion, deduplication, event correlation, and AI analysis. Verify lab-side network reachability, TLS and scoped read permissions before starting an application integration run.
 
 [Wazuh findings streams](https://documentation.wazuh.com/current/user-manual/wazuh-indexer/wazuh-indexer-indices.html) · [Indexer API](https://documentation.wazuh.com/current/user-manual/indexer-api/getting-started.html) · [OpenSearch permissions](https://docs.opensearch.org/latest/security/access-control/permissions/) · [Point in Time permissions](https://docs.opensearch.org/latest/api-reference/search-apis/point-in-time-api/) · [Manager RBAC](https://documentation.wazuh.com/current/user-manual/api/rbac/reference.html)
 

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "runId": "synthetic-format-example",
+  "commit": "0000000000000000000000000000000000000000",
+  "timestampUtc": "2000-01-01T00:00:00Z",
+  "mode": "synthetic",
+  "versions": {
+    "lab": "example"
+  },
+  "checks": [
+    {
+      "id": "NET-01",
+      "host": "SIEM-01",
+      "procedure": "Review routes and forwarding",
+      "expected": "No unintended transit routing",
+      "observed": "Format example only. No guest was inspected.",
+      "status": "SKIP",
+      "evidence": []
+    }
+  ]
+}

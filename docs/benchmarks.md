@@ -28,6 +28,23 @@ The Milestone 1–2 working tree was tested locally against base commit `bdcd49d
 
 Live network access, execution inside the guests and Wazuh permissions remain pending.
 
+### Approved offline follow-up
+
+Local working-tree verification against base commit `2abc685` on 2026-12-30 UTC. Windows PowerShell 5.1, Git Bash, Python 3.12 and headless Edge ran on the workstation. Test sources and repeat commands are listed in the [handoff](handoff.md#verification-and-limitations).
+
+| Measurement | Offline result |
+|---|---|
+| Windows lint and mocks | PSScriptAnalyzer 1.24.0 lint gate passed for 6 scripts. Pester 5.7.1 passed 5/5 cases, including the existing Windows mock suite. |
+| Bash and Python | Bash syntax and ShellCheck 0.10.0 passed. Linux mocks passed 6/6 and reconciliation tests passed 9/9. |
+| Documentation and evidence | Markdown lint passed for 37 files. Checked 127 local references, rendered 2/2 Mermaid diagrams, and validated 2/2 JSON schema examples. |
+| Instructions and workflow | Gemini import resolved statically. Gemini runtime verification was skipped because the CLI was unavailable on PATH. YAML structure, read-only permission, checkout persistence and action SHA checks passed locally. Hosted CI has not run. |
+
+No operator checks were run in this follow-up. A matching configured ACL is not an effective access result.
+
+### Publication verification
+
+The final worktree against `2abc685` passed local release checks. PowerShell lint covered six scripts and Pester passed 5/5. Bash syntax and ShellCheck passed, and Python suites passed 15/15. Markdown lint passed for 37 files, 135 relative links and evidence references resolved, both Mermaid diagrams rendered, and both JSON schema checks passed. Gemini import resolution was verified statically. This run included no guest execution.
+
 ## Pending operator measurements
 
 | Acceptance item | Measurement to retain |

@@ -9,24 +9,33 @@ A four-VM VMware Workstation lab for enterprise identity, endpoint hardening, Wi
 | LINUX-01 | 192.168.50.30 | Ubuntu Server, SSH, file integrity monitoring |
 | SIEM-01 | 192.168.50.40 | Ubuntu Server, self-hosted Wazuh all-in-one, second NIC on VMware NAT |
 
-CorpLab uses VMnet2 and static addressing. The AD domain is `corp.sentinel.test`. SIEM-01 receives telemetry from three agents. [Network topology](architecture/network-design.md) · [Telemetry flow](architecture/telemetry-flow.md)
+CorpLab uses a host-only VMnet2 segment with static addressing. SIEM-01 also has a VMware NAT interface. [Network topology](architecture/network-design.md) · [Telemetry flow](architecture/telemetry-flow.md)
+
+## Infrastructure and security
+
+- DC-01 hosts AD DS and DNS for `corp.sentinel.test`. WS-01 joins the domain and receives a workstation Group Policy baseline for firewall, auditing, and PowerShell logging. [Active Directory](documentation/active-directory.md) · [Group Policy](documentation/group-policy.md)
+- Departmental SMB shares combine security group membership, share permissions, and NTFS ACLs. The acceptance runbook tests effective access using standard-user sessions. [Access controls](documentation/access-controls.md)
+- Self-hosted Wazuh collects Windows and Linux telemetry. Four investigations document Windows logon, Linux SSH, file integrity monitoring, and PowerShell triage. [SIEM deployment](documentation/siem-deployment.md)
 
 ## Rebuild, validate, investigate
 
 | Task | Entry point |
 |---|---|
-| Rebuild on VMware | [Ordered deployment runbooks](documentation/deployment/README.md) |
-| Check configuration and capture acceptance evidence | [Validation guide](scripts/validation/README.md) · [Operator acceptance](testing/acceptance/README.md) |
+| Rebuild on VMware | [Ordered deployment runbooks](documentation/deployment/README.md) cover platform setup, identity, hardening, and Wazuh. |
+| Inspect infrastructure | [Read-only validators](scripts/validation/README.md) collect Windows and Ubuntu health and configuration observations. |
+| Report configuration drift | A [versioned desired-state manifest](config/lab-desired.v1.json) and read-only Windows snapshots feed a deterministic comparison that reports discrepancies and coverage gaps. [Reconciliation design](architecture/offline-verification.md) |
+| Run automated checks | [GitHub Actions](.github/workflows/offline.yml) runs PowerShell and Bash lint, mock tests, Markdown and evidence reference checks, JSON schema validation, and Mermaid rendering without contacting the lab. |
+| Verify live behavior | [Ordered operator acceptance](testing/acceptance/README.md) covers isolation, domain services, the 16-case departmental access matrix, telemetry delivery, Indexer access, and a clean rebuild. |
 | Review enforcement and gaps | [Security controls](documentation/controls/README.md) |
 | Read the investigations | [Windows logon](investigations/001-windows-failed-authentication.md) · [Linux SSH](investigations/002-linux-ssh-authentication.md) · [File integrity](investigations/003-file-integrity-modification.md) · [PowerShell triage](investigations/004-powershell-policy-inspection.md) |
 
 ## Evidence and results
 
-- December 19, 2026 capture shows authenticated SSH from WS-01 to LINUX-01.
-- December 22 captures show workstation domain membership, a healthy secure channel, and effective security policy settings.
-- December 23 capture shows three active Wazuh agents. Four case reports document the findings investigated on December 24.
+- **Historical evidence:** Captures show authenticated SSH, workstation domain membership, a healthy secure channel, effective policy settings, and three active Wazuh agents. The case reports record four investigations and their evidence limits.
+- **Verified offline:** PowerShell and Bash lint, five Pester cases, 15 Python tests, Markdown and evidence reference validation, JSON schema checks, and both Mermaid renders passed locally.
+- **Pending live acceptance:** Current network isolation, effective departmental access, telemetry freshness and delivery, scoped Indexer access, and clean rebuild repeatability require operator execution. Mocked results and configuration comparisons cannot establish those outcomes.
 
-The captures are historical. Current lab health and a clean rebuild require an operator run. [Evidence index](evidence/README.md) · [Benchmarks and validation status](docs/benchmarks.md) · [Troubleshooting](documentation/troubleshooting.md)
+[Evidence index](evidence/README.md) · [Benchmarks and validation status](docs/benchmarks.md) · [Troubleshooting](documentation/troubleshooting.md)
 
 ## Development record
 

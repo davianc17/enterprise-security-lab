@@ -1,0 +1,687 @@
+{
+  "schemaVersion": 1,
+  "domain": "corp.sentinel.test",
+  "controller": "DC-01",
+  "workstation": "WS-01",
+  "managedOu": "ou=sentinel,dc=corp,dc=sentinel,dc=test",
+  "shareRoot": "C:\\DepartmentShares",
+  "sections": {
+    "ous": [
+      {
+        "id": "ou=sentinel,dc=corp,dc=sentinel,dc=test"
+      },
+      {
+        "id": "ou=it,ou=sentinel,dc=corp,dc=sentinel,dc=test"
+      },
+      {
+        "id": "ou=hr,ou=sentinel,dc=corp,dc=sentinel,dc=test"
+      },
+      {
+        "id": "ou=finance,ou=sentinel,dc=corp,dc=sentinel,dc=test"
+      },
+      {
+        "id": "ou=operations,ou=sentinel,dc=corp,dc=sentinel,dc=test"
+      },
+      {
+        "id": "ou=workstations,ou=sentinel,dc=corp,dc=sentinel,dc=test"
+      },
+      {
+        "id": "ou=service accounts,ou=sentinel,dc=corp,dc=sentinel,dc=test"
+      }
+    ],
+    "groups": [
+      {
+        "id": "sg-it",
+        "category": "security"
+      },
+      {
+        "id": "sg-hr",
+        "category": "security"
+      },
+      {
+        "id": "sg-finance",
+        "category": "security"
+      },
+      {
+        "id": "sg-operations",
+        "category": "security"
+      }
+    ],
+    "users": [
+      {
+        "id": "alex.morgan",
+        "ou": "ou=it,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "IT",
+        "enabled": true
+      },
+      {
+        "id": "jordan.reed",
+        "ou": "ou=it,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "IT",
+        "enabled": true
+      },
+      {
+        "id": "taylor.chen",
+        "ou": "ou=it,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "IT",
+        "enabled": true
+      },
+      {
+        "id": "marcus.hayes",
+        "ou": "ou=it,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "IT",
+        "enabled": true
+      },
+      {
+        "id": "sofia.bennett",
+        "ou": "ou=it,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "IT",
+        "enabled": true
+      },
+      {
+        "id": "emma.wilson",
+        "ou": "ou=hr,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "HR",
+        "enabled": true
+      },
+      {
+        "id": "daniel.brooks",
+        "ou": "ou=hr,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "HR",
+        "enabled": true
+      },
+      {
+        "id": "olivia.martinez",
+        "ou": "ou=hr,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "HR",
+        "enabled": true
+      },
+      {
+        "id": "isabella.clark",
+        "ou": "ou=hr,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "HR",
+        "enabled": true
+      },
+      {
+        "id": "noah.mitchell",
+        "ou": "ou=finance,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "Finance",
+        "enabled": true
+      },
+      {
+        "id": "ava.patel",
+        "ou": "ou=finance,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "Finance",
+        "enabled": true
+      },
+      {
+        "id": "liam.anderson",
+        "ou": "ou=finance,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "Finance",
+        "enabled": true
+      },
+      {
+        "id": "mia.roberts",
+        "ou": "ou=finance,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "Finance",
+        "enabled": true
+      },
+      {
+        "id": "lucas.garcia",
+        "ou": "ou=finance,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "Finance",
+        "enabled": true
+      },
+      {
+        "id": "ethan.cooper",
+        "ou": "ou=finance,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "Finance",
+        "enabled": true
+      },
+      {
+        "id": "james.walker",
+        "ou": "ou=operations,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "Operations",
+        "enabled": true
+      },
+      {
+        "id": "amelia.scott",
+        "ou": "ou=operations,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "Operations",
+        "enabled": true
+      },
+      {
+        "id": "benjamin.lee",
+        "ou": "ou=operations,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "Operations",
+        "enabled": true
+      },
+      {
+        "id": "charlotte.young",
+        "ou": "ou=operations,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "Operations",
+        "enabled": true
+      },
+      {
+        "id": "henry.allen",
+        "ou": "ou=operations,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "Operations",
+        "enabled": true
+      },
+      {
+        "id": "harper.king",
+        "ou": "ou=operations,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "Operations",
+        "enabled": true
+      },
+      {
+        "id": "elijah.wright",
+        "ou": "ou=operations,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "Operations",
+        "enabled": true
+      },
+      {
+        "id": "evelyn.lopez",
+        "ou": "ou=operations,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "Operations",
+        "enabled": true
+      },
+      {
+        "id": "sebastian.hill",
+        "ou": "ou=operations,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "Operations",
+        "enabled": true
+      },
+      {
+        "id": "abigail.green",
+        "ou": "ou=operations,ou=sentinel,dc=corp,dc=sentinel,dc=test",
+        "department": "Operations",
+        "enabled": true
+      }
+    ],
+    "shares": [
+      {
+        "id": "IT",
+        "path": "C:\\DepartmentShares\\IT",
+        "enumeration": "AccessBased"
+      },
+      {
+        "id": "HR",
+        "path": "C:\\DepartmentShares\\HR",
+        "enumeration": "AccessBased"
+      },
+      {
+        "id": "Finance",
+        "path": "C:\\DepartmentShares\\Finance",
+        "enumeration": "AccessBased"
+      },
+      {
+        "id": "Operations",
+        "path": "C:\\DepartmentShares\\Operations",
+        "enumeration": "AccessBased"
+      }
+    ],
+    "direct:sg-it": [
+      {
+        "id": "alex.morgan",
+        "type": "user"
+      },
+      {
+        "id": "jordan.reed",
+        "type": "user"
+      },
+      {
+        "id": "taylor.chen",
+        "type": "user"
+      },
+      {
+        "id": "marcus.hayes",
+        "type": "user"
+      },
+      {
+        "id": "sofia.bennett",
+        "type": "user"
+      }
+    ],
+    "recursive:sg-it": [
+      {
+        "id": "alex.morgan",
+        "type": "user"
+      },
+      {
+        "id": "jordan.reed",
+        "type": "user"
+      },
+      {
+        "id": "taylor.chen",
+        "type": "user"
+      },
+      {
+        "id": "marcus.hayes",
+        "type": "user"
+      },
+      {
+        "id": "sofia.bennett",
+        "type": "user"
+      }
+    ],
+    "smb:it": [
+      {
+        "id": "it",
+        "entries": [
+          {
+            "principal": "s-1-5-32-544",
+            "type": "allow",
+            "rights": "full"
+          },
+          {
+            "principal": "sg-it",
+            "type": "allow",
+            "rights": "change"
+          }
+        ]
+      }
+    ],
+    "ntfs:it": [
+      {
+        "id": "it",
+        "entries": [
+          {
+            "principal": "s-1-5-18",
+            "type": "allow",
+            "rights": 2032127,
+            "inherited": false,
+            "inheritanceFlags": 3,
+            "propagationFlags": 0
+          },
+          {
+            "principal": "s-1-5-32-544",
+            "type": "allow",
+            "rights": 2032127,
+            "inherited": false,
+            "inheritanceFlags": 3,
+            "propagationFlags": 0
+          },
+          {
+            "principal": "sg-it",
+            "type": "allow",
+            "rights": 197055,
+            "inherited": false,
+            "inheritanceFlags": 3,
+            "propagationFlags": 0
+          }
+        ]
+      }
+    ],
+    "direct:sg-hr": [
+      {
+        "id": "emma.wilson",
+        "type": "user"
+      },
+      {
+        "id": "daniel.brooks",
+        "type": "user"
+      },
+      {
+        "id": "olivia.martinez",
+        "type": "user"
+      },
+      {
+        "id": "isabella.clark",
+        "type": "user"
+      }
+    ],
+    "recursive:sg-hr": [
+      {
+        "id": "emma.wilson",
+        "type": "user"
+      },
+      {
+        "id": "daniel.brooks",
+        "type": "user"
+      },
+      {
+        "id": "olivia.martinez",
+        "type": "user"
+      },
+      {
+        "id": "isabella.clark",
+        "type": "user"
+      }
+    ],
+    "smb:hr": [
+      {
+        "id": "hr",
+        "entries": [
+          {
+            "principal": "s-1-5-32-544",
+            "type": "allow",
+            "rights": "full"
+          },
+          {
+            "principal": "sg-hr",
+            "type": "allow",
+            "rights": "change"
+          }
+        ]
+      }
+    ],
+    "ntfs:hr": [
+      {
+        "id": "hr",
+        "entries": [
+          {
+            "principal": "s-1-5-18",
+            "type": "allow",
+            "rights": 2032127,
+            "inherited": false,
+            "inheritanceFlags": 3,
+            "propagationFlags": 0
+          },
+          {
+            "principal": "s-1-5-32-544",
+            "type": "allow",
+            "rights": 2032127,
+            "inherited": false,
+            "inheritanceFlags": 3,
+            "propagationFlags": 0
+          },
+          {
+            "principal": "sg-hr",
+            "type": "allow",
+            "rights": 197055,
+            "inherited": false,
+            "inheritanceFlags": 3,
+            "propagationFlags": 0
+          }
+        ]
+      }
+    ],
+    "direct:sg-finance": [
+      {
+        "id": "noah.mitchell",
+        "type": "user"
+      },
+      {
+        "id": "ava.patel",
+        "type": "user"
+      },
+      {
+        "id": "liam.anderson",
+        "type": "user"
+      },
+      {
+        "id": "mia.roberts",
+        "type": "user"
+      },
+      {
+        "id": "lucas.garcia",
+        "type": "user"
+      },
+      {
+        "id": "ethan.cooper",
+        "type": "user"
+      }
+    ],
+    "recursive:sg-finance": [
+      {
+        "id": "noah.mitchell",
+        "type": "user"
+      },
+      {
+        "id": "ava.patel",
+        "type": "user"
+      },
+      {
+        "id": "liam.anderson",
+        "type": "user"
+      },
+      {
+        "id": "mia.roberts",
+        "type": "user"
+      },
+      {
+        "id": "lucas.garcia",
+        "type": "user"
+      },
+      {
+        "id": "ethan.cooper",
+        "type": "user"
+      }
+    ],
+    "smb:finance": [
+      {
+        "id": "finance",
+        "entries": [
+          {
+            "principal": "s-1-5-32-544",
+            "type": "allow",
+            "rights": "full"
+          },
+          {
+            "principal": "sg-finance",
+            "type": "allow",
+            "rights": "change"
+          }
+        ]
+      }
+    ],
+    "ntfs:finance": [
+      {
+        "id": "finance",
+        "entries": [
+          {
+            "principal": "s-1-5-18",
+            "type": "allow",
+            "rights": 2032127,
+            "inherited": false,
+            "inheritanceFlags": 3,
+            "propagationFlags": 0
+          },
+          {
+            "principal": "s-1-5-32-544",
+            "type": "allow",
+            "rights": 2032127,
+            "inherited": false,
+            "inheritanceFlags": 3,
+            "propagationFlags": 0
+          },
+          {
+            "principal": "sg-finance",
+            "type": "allow",
+            "rights": 197055,
+            "inherited": false,
+            "inheritanceFlags": 3,
+            "propagationFlags": 0
+          }
+        ]
+      }
+    ],
+    "direct:sg-operations": [
+      {
+        "id": "james.walker",
+        "type": "user"
+      },
+      {
+        "id": "amelia.scott",
+        "type": "user"
+      },
+      {
+        "id": "benjamin.lee",
+        "type": "user"
+      },
+      {
+        "id": "charlotte.young",
+        "type": "user"
+      },
+      {
+        "id": "henry.allen",
+        "type": "user"
+      },
+      {
+        "id": "harper.king",
+        "type": "user"
+      },
+      {
+        "id": "elijah.wright",
+        "type": "user"
+      },
+      {
+        "id": "evelyn.lopez",
+        "type": "user"
+      },
+      {
+        "id": "sebastian.hill",
+        "type": "user"
+      },
+      {
+        "id": "abigail.green",
+        "type": "user"
+      }
+    ],
+    "recursive:sg-operations": [
+      {
+        "id": "james.walker",
+        "type": "user"
+      },
+      {
+        "id": "amelia.scott",
+        "type": "user"
+      },
+      {
+        "id": "benjamin.lee",
+        "type": "user"
+      },
+      {
+        "id": "charlotte.young",
+        "type": "user"
+      },
+      {
+        "id": "henry.allen",
+        "type": "user"
+      },
+      {
+        "id": "harper.king",
+        "type": "user"
+      },
+      {
+        "id": "elijah.wright",
+        "type": "user"
+      },
+      {
+        "id": "evelyn.lopez",
+        "type": "user"
+      },
+      {
+        "id": "sebastian.hill",
+        "type": "user"
+      },
+      {
+        "id": "abigail.green",
+        "type": "user"
+      }
+    ],
+    "smb:operations": [
+      {
+        "id": "operations",
+        "entries": [
+          {
+            "principal": "s-1-5-32-544",
+            "type": "allow",
+            "rights": "full"
+          },
+          {
+            "principal": "sg-operations",
+            "type": "allow",
+            "rights": "change"
+          }
+        ]
+      }
+    ],
+    "ntfs:operations": [
+      {
+        "id": "operations",
+        "entries": [
+          {
+            "principal": "s-1-5-18",
+            "type": "allow",
+            "rights": 2032127,
+            "inherited": false,
+            "inheritanceFlags": 3,
+            "propagationFlags": 0
+          },
+          {
+            "principal": "s-1-5-32-544",
+            "type": "allow",
+            "rights": 2032127,
+            "inherited": false,
+            "inheritanceFlags": 3,
+            "propagationFlags": 0
+          },
+          {
+            "principal": "sg-operations",
+            "type": "allow",
+            "rights": 197055,
+            "inherited": false,
+            "inheritanceFlags": 3,
+            "propagationFlags": 0
+          }
+        ]
+      }
+    ],
+    "security:firewall": [
+      {
+        "id": "firewall-domain",
+        "value": true
+      },
+      {
+        "id": "firewall-private",
+        "value": true
+      },
+      {
+        "id": "firewall-public",
+        "value": true
+      }
+    ],
+    "security:policy": [
+      {
+        "id": "script-block-logging",
+        "value": 1
+      },
+      {
+        "id": "inactivity-seconds",
+        "value": 600
+      },
+      {
+        "id": "guest-enabled",
+        "value": false
+      },
+      {
+        "id": "advanced-audit-override",
+        "value": 1
+      }
+    ],
+    "security:audit": [
+      {
+        "id": "audit-logon",
+        "value": 3
+      },
+      {
+        "id": "audit-account-lockout",
+        "value": 2
+      },
+      {
+        "id": "audit-user-management",
+        "value": 3
+      },
+      {
+        "id": "audit-security-group-management",
+        "value": 3
+      },
+      {
+        "id": "audit-process-creation",
+        "value": 1
+      }
+    ]
+  }
+}
