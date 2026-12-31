@@ -32,8 +32,8 @@ CorpLab uses a host-only VMnet2 segment with static addressing. SIEM-01 also has
 ## Evidence and results
 
 - **Historical evidence:** Captures show authenticated SSH, workstation domain membership, a healthy secure channel, effective policy settings, and three active Wazuh agents. The case reports record four investigations and their evidence limits.
-- **Verified offline:** PowerShell and Bash lint, five Pester cases, 15 Python tests, Markdown and evidence reference validation, JSON schema checks, and both Mermaid renders passed locally.
-- **Pending live acceptance:** Current network isolation, effective departmental access, telemetry freshness and delivery, scoped Indexer access, and clean rebuild repeatability require operator execution. Mocked results and configuration comparisons cannot establish those outcomes.
+- **Verified offline:** PowerShell and Bash lint, 11 Pester cases, 22 Python tests, Markdown and evidence reference validation, JSON schema checks, and both Mermaid renders passed locally.
+- **Live baseline validated (Dec 31, 2026):** All four read-only validators exited `0` (41 PASS, 0 FAIL, 8 manual-review SKIP). Host-side desired-state reconciliation exited `0` with 98/98 `COMPLIANT` on DC-01 and 12/12 `COMPLIANT` on WS-01. Disposable clean rebuild repeatability, hosted CI on the release candidate, and hardening items such as domain lockout threshold (`0` observed) remain documented limitations.
 
 [Evidence index](evidence/README.md) · [Benchmarks and validation status](docs/benchmarks.md) · [Troubleshooting](documentation/troubleshooting.md)
 

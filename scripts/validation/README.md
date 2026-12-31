@@ -1,6 +1,6 @@
 # Read-only guest validation
 
-Run inside the intended guest and review [acceptance coverage](../../testing/acceptance/README.md). These scripts query OS configuration and status and print JSON to stdout. They do not repair settings, restart services, create files in shares, generate test events, or perform Wazuh API calls. The Windows DNS checks send normal queries to the lab DC, and the workstation secure-channel check contacts the domain. No live checks have been executed for this milestone.
+Run inside the intended guest and review [acceptance coverage](../../testing/acceptance/README.md). These scripts query OS configuration and status and print JSON to stdout. They do not repair settings, restart services, create files in shares, generate test events, or perform Wazuh API calls. The Windows DNS checks send normal queries to the lab DC, and the workstation secure-channel check contacts the domain. Live baseline validation completed on 2026-12-31 (41 PASS, 0 FAIL, 8 manual-review SKIP across all four VMs; see [benchmarks](../../docs/benchmarks.md#operator-validated-baseline-2026-12-31)).
 
 ## Windows
 
@@ -11,7 +11,7 @@ Use elevated Windows PowerShell 5.1. On DC-01 the ActiveDirectory module is requ
 .\scripts\validation\Test-LabWindows.ps1 -Role WS-01 -InterfaceAlias Ethernet
 ```
 
-Run the appropriate command on its matching host. This checks addressing, DNS, firewall, Wazuh agent service and role-specific state. The NTFS inventory, audit settings and time source require operator interpretation. A passing share configuration check only covers its path, enumeration mode and one expected SMB grant. Use the manual matrix for effective access. The GPO check recognizes English `gpresult` output.
+Run the appropriate command on its matching host. This checks addressing, DNS, firewall, Wazuh agent service and role-specific state. On `DC-01`, `dns-client` accepts `192.168.50.10`, loopback `127.0.0.1`, or both; `WS-01` requires `192.168.50.10` exclusively. Invalid or missing network adapter queries classify `corplab-address` and `dns-client` as `ERROR` rather than `FAIL`. The NTFS inventory, audit settings and time source require operator interpretation. A passing share configuration check only covers its path, enumeration mode and one expected SMB grant. Use the manual matrix for effective access. The GPO check recognizes English `gpresult` output.
 
 ## Ubuntu
 
@@ -44,13 +44,23 @@ The operator runs collection from an elevated Windows PowerShell 5.1 session ins
 .\scripts\validation\Get-LabState.ps1 -Role WS-01 | Set-Content -Encoding UTF8 "$env:TEMP\ws-state.json"
 ```
 
-Use the Python comparator on a private workstation or inside the guest if Python is already installed. The manifest, snapshot and report are separate. The comparator makes no OS or network probes.
+Use the Python comparator on a private workstation or inside the guest with Python and the pinned `jsonschema` dependency from `testing/offline/requirements.txt`. Keep the repository schema available at `config/lab-desired.schema.json`. The manifest, snapshot and report are separate. The comparator reads local files without making OS or network probes.
 
 ```powershell
 python scripts/validation/compare_lab_state.py config/lab-desired.v1.json "$env:TEMP\dc-state.json"
 ```
 
-The report distinguishes `COMPLIANT`, `MISSING`, `UNEXPECTED`, `INCORRECT`, `COLLECTION_ERROR` and `NOT_EVALUATED`. Exit 0 means every evaluated record matched and no section was unavailable. Exit 1 includes differences or coverage gaps. Exit 2 means the input could not be read or its version/scope was invalid. A failed initial domain identity check stops collection. Review group nesting and ACL flags, then validate actual user access with the [operator matrix](../../testing/acceptance/README.md#5-departmental-smb-and-ntfs). See [design decisions](../../architecture/offline-verification.md) for scope and limitations.
+For `security:audit`, the collector accepts the English six-column and seven-column `auditpol /r` headers. It requires exact row widths, valid CSV quoting, the `System` target, and a hyphenated subcategory GUID with either no braces or one matched brace pair. Unquoted blank separator lines are permitted. Quoted empty records, duplicates, missing subcategories, and malformed rows fail collection. Managed settings require an empty exclusion field. The six-column form requires recognized inclusion text. The seven-column form requires a numeric value from 0 to 3, and any inclusion text must be recognized and agree with it.
+
+The comparator rejects duplicate JSON keys at any depth and validates the entire desired manifest against the repository schema before selecting a role. It separately checks the fixed workstation security records, managed OU, group, share and ACL coverage, inventory references, and the value domains of managed records. Desired SMB and NTFS ACLs require grants for Administrators and the departmental group. Desired NTFS ACLs also require a SYSTEM grant. Employee identities are declared in the manifest. Desired membership records must reference those identities, and direct members must also appear in recursive membership. An explicitly empty membership may be compliant when an available probe also returns no members. Missing or skipped membership observations are `NOT_EVALUATED`.
+
+The report distinguishes `COMPLIANT`, `MISSING`, `UNEXPECTED`, `INCORRECT`, `COLLECTION_ERROR` and `NOT_EVALUATED`. Failed or contradictory managed snapshot sections yield `COLLECTION_ERROR`. The collector suppresses native `auditpol.exe` stderr and keeps provider output and exception messages out of diagnostics. Both implementations use case-sensitive allowlists for `code`, `exceptionType` and optional `subcategory`. An optional `exitCode` must be a signed 32-bit integer.
+
+- Exit 0 requires a valid manifest and matching observations for every applicable check.
+- Exit 1 reports drift, collection errors, or coverage gaps.
+- Exit 2 reports invalid or unreadable inputs, including a manifest that fails validation or a snapshot with an invalid version, role, or scope.
+
+A failed initial domain identity check stops collection. Review group nesting and ACL flags, then validate actual user access with the [operator matrix](../../testing/acceptance/README.md#5-departmental-smb-and-ntfs). See [design decisions](../../architecture/offline-verification.md) for scope and limitations.
 
 ## Offline tests
 

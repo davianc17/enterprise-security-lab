@@ -52,8 +52,11 @@ function Invoke-LabWindows {
     if ($env:COMPUTERNAME -ne $Role) { return }
 
     Invoke-LabCheck 'corplab-address' "$address/24; no IPv4 default route on CorpLab" {
-        $addresses = @(Get-NetIPAddress -InterfaceAlias $InterfaceAlias -AddressFamily IPv4)
-        $routes = @(Get-NetRoute -InterfaceAlias $InterfaceAlias -AddressFamily IPv4)
+        $addresses = @(Get-NetIPAddress -InterfaceAlias $InterfaceAlias -AddressFamily IPv4 -ErrorAction Stop | Where-Object { $null -ne $_ })
+        $routes = @(Get-NetRoute -InterfaceAlias $InterfaceAlias -AddressFamily IPv4 -ErrorAction Stop | Where-Object { $null -ne $_ })
+        if ($addresses.Count -eq 0) {
+            return @{ status = 'ERROR'; observed = "No IPv4 address data returned for interface '$InterfaceAlias'." }
+        }
         $expectedAddress = @($addresses | Where-Object { $_.IPAddress -eq $address -and $_.PrefixLength -eq 24 })
         $defaultRoutes = @($routes | Where-Object DestinationPrefix -eq '0.0.0.0/0')
         Compare-LabValue ($expectedAddress.Count -eq 1 -and $defaultRoutes.Count -eq 0) @{
@@ -61,9 +64,24 @@ function Invoke-LabWindows {
             defaultRoutes = @($defaultRoutes | Select-Object -ExpandProperty NextHop)
         }
     }
-    Invoke-LabCheck 'dns-client' "CorpLab IPv4 DNS uses $dcAddress" {
-        $servers = @((Get-DnsClientServerAddress -InterfaceAlias $InterfaceAlias -AddressFamily IPv4).ServerAddresses)
-        Compare-LabValue ($servers.Count -eq 1 -and $servers[0] -eq $dcAddress) $servers
+    $dnsExpected = if ($Role -eq 'DC-01') {
+        "CorpLab IPv4 DNS uses $dcAddress (or loopback 127.0.0.1 on DC-01)"
+    } else {
+        "CorpLab IPv4 DNS uses $dcAddress"
+    }
+    Invoke-LabCheck 'dns-client' $dnsExpected {
+        $rawDns = @(Get-DnsClientServerAddress -InterfaceAlias $InterfaceAlias -AddressFamily IPv4 -ErrorAction Stop | Where-Object { $null -ne $_ })
+        if ($rawDns.Count -eq 0) {
+            return @{ status = 'ERROR'; observed = "No DNS client interface returned for '$InterfaceAlias'." }
+        }
+        $servers = @($rawDns | ForEach-Object { $_.ServerAddresses } | Where-Object { $null -ne $_ })
+        $valid = if ($Role -eq 'DC-01') {
+            $unexpected = @($servers | Where-Object { $_ -notin @($dcAddress, '127.0.0.1') })
+            $servers.Count -ge 1 -and $unexpected.Count -eq 0
+        } else {
+            $servers.Count -eq 1 -and $servers[0] -eq $dcAddress
+        }
+        Compare-LabValue $valid $servers
     }
     Invoke-LabCheck 'ad-dns' "DC-01 A and LDAP SRV records resolve through $dcAddress" {
         $hostRecords = @(Resolve-DnsName "dc-01.$domain" -Server $dcAddress -Type A -DnsOnly)

@@ -9,9 +9,20 @@ function Assert-Result($Result, $Id, $Status) {
     }
 }
 
-function Get-NetIPAddress { @{ IPAddress = $script:Address; PrefixLength = 24 } }
-function Get-NetRoute { if ($script:BadRoute) { [pscustomobject]@{ DestinationPrefix = '0.0.0.0/0'; NextHop = '192.168.50.1' } } }
-function Get-DnsClientServerAddress { @{ ServerAddresses = @('192.168.50.10') } }
+function Get-NetIPAddress {
+    if ($script:MissingAdapter) { return }
+    if ($script:AdapterError) { throw 'No MSFT_NetIPAddress objects found.' }
+    @{ IPAddress = $script:Address; PrefixLength = 24 }
+}
+function Get-NetRoute {
+    if ($script:AdapterError) { throw 'No MSFT_NetRoute objects found.' }
+    if ($script:BadRoute) { [pscustomobject]@{ DestinationPrefix = '0.0.0.0/0'; NextHop = '192.168.50.1' } }
+}
+function Get-DnsClientServerAddress {
+    if ($script:MissingAdapter) { return }
+    if ($script:AdapterError) { throw 'No MSFT_DNSClientServerAddress objects found.' }
+    @{ ServerAddresses = $script:DnsServers }
+}
 function Resolve-DnsName {
     param($Name, $Server, $Type, [switch]$DnsOnly)
     if ($script:FailedDns) { throw 'Mock resolver timeout' }
@@ -73,12 +84,32 @@ $previousHost = $env:COMPUTERNAME
 try {
     $env:COMPUTERNAME = 'WS-01'
     $script:Address = '192.168.50.20'
+    $script:DnsServers = @('192.168.50.10')
     $results = @(Invoke-LabWindows WS-01 Ethernet)
-    foreach ($id in 'host','corplab-address','ad-dns','firewall-profiles','icmp-rule','secure-channel','workstation-gpo','workstation-settings') {
+    foreach ($id in 'host','corplab-address','dns-client','ad-dns','firewall-profiles','icmp-rule','secure-channel','workstation-gpo','workstation-settings') {
         Assert-Result $results $id PASS
     }
     Assert-Result $results audit-policy SKIP
 
+    $script:DnsServers = @('127.0.0.1')
+    Assert-Result @(Invoke-LabWindows WS-01 Ethernet) dns-client FAIL
+
+    $script:DnsServers = @()
+    Assert-Result @(Invoke-LabWindows WS-01 Ethernet) dns-client FAIL
+
+    $script:MissingAdapter = $true
+    $results = @(Invoke-LabWindows WS-01 MissingNic)
+    Assert-Result $results corplab-address ERROR
+    Assert-Result $results dns-client ERROR
+    $script:MissingAdapter = $false
+
+    $script:AdapterError = $true
+    $results = @(Invoke-LabWindows WS-01 BadNic)
+    Assert-Result $results corplab-address ERROR
+    Assert-Result $results dns-client ERROR
+    $script:AdapterError = $false
+
+    $script:DnsServers = @('192.168.50.10')
     $script:BadRoute = $true
     $script:FailedDns = $true
     $script:UnappliedGpo = $true
@@ -94,16 +125,24 @@ try {
 
     $env:COMPUTERNAME = 'DC-01'
     $script:Address = '192.168.50.10'
+    $script:DnsServers = @('192.168.50.10')
     $script:BadRoute = $false
     $script:FailedDns = $false
     $script:Counts = @{ IT = 5; HR = 4; Finance = 6; Operations = 10 }
     $results = @(Invoke-LabWindows DC-01 Ethernet)
+    Assert-Result $results dns-client PASS
     Assert-Result $results dc-services PASS
     foreach ($department in $script:Counts.Keys) {
         Assert-Result $results "ad-membership-$department" PASS
         Assert-Result $results "share-$department" PASS
         Assert-Result $results "ntfs-$department" SKIP
     }
+    $script:DnsServers = @('127.0.0.1')
+    Assert-Result @(Invoke-LabWindows DC-01 Ethernet) dns-client PASS
+    $script:DnsServers = @('192.168.50.10', '127.0.0.1')
+    Assert-Result @(Invoke-LabWindows DC-01 Ethernet) dns-client PASS
+    $script:DnsServers = @('127.0.0.1', '8.8.8.8')
+    Assert-Result @(Invoke-LabWindows DC-01 Ethernet) dns-client FAIL
     $script:WrongMember = $true
     Assert-Result @(Invoke-LabWindows DC-01 Ethernet) ad-membership-IT FAIL
 }
